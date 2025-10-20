@@ -51,8 +51,9 @@ def not_found_error_handler(res):
 webapp.error(code=404)(not_found_error_handler)
 
 def default_error_handler(res):
+    """TODO: Implement this function"""
     res.content_type = "text/plain"
-    return "Feil på serveren"
+    return "En feil oppstod"
 
 webapp.default_error_handler = default_error_handler
 
