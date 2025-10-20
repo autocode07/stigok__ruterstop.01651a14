@@ -213,8 +213,6 @@ def main(argv=sys.argv, *, stdout=sys.stdout):
         # Just print stop information
         deps = get_departures(stop_id=args.stop_id, text=False, min_eta=args.min_eta,
                               directions=directions)
-        for dep in deps:
-            print(dep, file=stdout)
 
 
 if __name__ == "__main__":
