@@ -121,16 +121,6 @@ def parse_departures(raw_dict, *, date_fmt="%Y-%m-%dT%H:%M:%S%z"):
     Date is stored as time-zone unaware to avoid relying on a date parsing
     library to handle time-zones.
     """
-    if raw_dict["data"]["stopPlace"]:
-        for dep in raw_dict["data"]["stopPlace"]["estimatedCalls"]:
-            eta = datetime.strptime(dep["expectedArrivalTime"],
-                                    date_fmt).replace(tzinfo=None)
-            yield Departure(
-                line=dep["serviceJourney"]["line"]["publicCode"],
-                name=norwegian_ascii(dep["destinationDisplay"]["frontText"]),
-                eta=eta,
-                direction=dep["serviceJourney"]["directionType"]
-            )
 
 
 @webapp.route("/<stop_id:int>")
