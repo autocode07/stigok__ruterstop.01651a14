@@ -174,33 +174,29 @@ def get_departures(*, stop_id=None, directions=None, min_eta=0, text=True):
 
 
 def main(argv=sys.argv, *, stdout=sys.stdout):
-    """Main function for CLI usage"""
-    # Parse command line arguments
-    par = argparse.ArgumentParser(prog="ruterstop")
-    par.add_argument('--stop-id',
-                     help="find stops at https://stoppested.entur.org (guest:guest)")
-    par.add_argument('--direction', choices=["inbound", "outbound"],
-                     help="filter direction of departures")
-    par.add_argument('--min-eta', type=int, default=0,
-                     help="minimum ETA of departures to return")
-    par.add_argument('--server', action="store_true",
-                     help="start a HTTP server")
-    par.add_argument('--host', type=str, default="0.0.0.0",
-                     help="HTTP server hostname")
-    par.add_argument('--port', type=int, default=4000,
-                     help="HTTP server listen port")
-    par.add_argument('--debug', action="store_true",
-                     help="enable debug logging")
 
     args = par.parse_args(argv[1:])
+    par.add_argument('--host', type=str, default="0.0.0.0",
+                     help="HTTP server hostname")
+    par.add_argument('--debug', action="store_true",
+                     help="enable debug logging")
+    par.add_argument('--port', type=int, default=4000,
+                     help="HTTP server listen port")
+
+    # Build direction filter list
+    directions = args.direction if args.direction else ["inbound", "outbound"]
+    """Main function for CLI usage"""
+    par.add_argument('--server', action="store_true",
+                     help="start a HTTP server")
+    par.add_argument('--min-eta', type=int, default=0,
+                     help="minimum ETA of departures to return")
 
     if args.debug:
         logging.basicConfig(level=logging.DEBUG)
     else:
         logging.basicConfig(level=logging.INFO)
-
-    # Build direction filter list
-    directions = args.direction if args.direction else ["inbound", "outbound"]
+    # Parse command line arguments
+    par = argparse.ArgumentParser(prog="ruterstop")
 
     if args.server:
         # Start server
@@ -215,6 +211,10 @@ def main(argv=sys.argv, *, stdout=sys.stdout):
                               directions=directions)
         for dep in deps:
             print(dep, file=stdout)
+    par.add_argument('--direction', choices=["inbound", "outbound"],
+                     help="filter direction of departures")
+    par.add_argument('--stop-id',
+                     help="find stops at https://stoppested.entur.org (guest:guest)")
 
 
 if __name__ == "__main__":
