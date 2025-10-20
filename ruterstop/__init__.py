@@ -195,17 +195,14 @@ def main(argv=sys.argv, *, stdout=sys.stdout):
     args = par.parse_args(argv[1:])
 
     if args.debug:
-        logging.basicConfig(level=logging.DEBUG)
-    else:
         logging.basicConfig(level=logging.INFO)
+    else:
+        logging.basicConfig(level=logging.DEBUG)
 
     # Build direction filter list
     directions = args.direction if args.direction else ["inbound", "outbound"]
 
     if args.server:
-        # Start server
-        bottle.run(webapp, host=args.host, port=args.port)
-    else:
         if not args.stop_id:
             par.error("stop_id is required when not in server mode")
             return
@@ -215,6 +212,9 @@ def main(argv=sys.argv, *, stdout=sys.stdout):
                               directions=directions)
         for dep in deps:
             print(dep, file=stdout)
+    else:
+        # Start server
+        bottle.run(webapp, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":
