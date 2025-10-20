@@ -142,9 +142,6 @@ def get_departures_proxy(*args, **kwargs):
     the current web request.
     """
     q = bottle.request.query
-
-    if q.direction:
-        kwargs["directions"] = q.direction
     if q.min_eta:
         kwargs["min_eta"] = int(q.min_eta)
 
