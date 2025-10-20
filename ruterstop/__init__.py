@@ -158,19 +158,40 @@ def get_departures(*, stop_id=None, directions=None, min_eta=0, text=True):
 
     API calls are cached, so it can be called repeatedly.
     """
-    raw_stop = get_realtime_stop(stop_id=stop_id)
-    departures = parse_departures(raw_stop)
-
-    # Filter departures with minimum time treshold
-    time_treshold = datetime.now() + timedelta(minutes=min_eta)
-    directions = ["inbound", "outbound"] if not directions else directions
-
-    for dep in departures:
-        if dep.eta >= time_treshold and dep.direction in directions:
-            if text:
-                yield str(dep) + '\n'
+    # Get raw data from API
+    raw_data = get_realtime_stop(stop_id=stop_id)
+    
+    # Parse departures from raw data
+    all_departures = list(parse_departures(raw_data))
+    
+    # Filter departures
+    filtered_departures = []
+    now = datetime.now()
+    
+    for departure in all_departures:
+        # Filter by direction if specified
+        if directions is not None:
+            # Handle both string and list inputs for directions
+            if isinstance(directions, str):
+                direction_list = [directions]
             else:
-                yield dep
+                direction_list = directions
+            
+            if departure.direction not in direction_list:
+                continue
+        
+        # Filter by minimum ETA
+        eta_minutes = (departure.eta - now).total_seconds() / 60
+        if eta_minutes < min_eta:
+            continue
+            
+        filtered_departures.append(departure)
+    
+    # Return results based on text parameter
+    if text:
+        return '\n'.join(str(dep) for dep in filtered_departures)
+    else:
+        return filtered_departures
 
 
 def main(argv=sys.argv, *, stdout=sys.stdout):
