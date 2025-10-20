@@ -168,9 +168,9 @@ def get_departures(*, stop_id=None, directions=None, min_eta=0, text=True):
     for dep in departures:
         if dep.eta >= time_treshold and dep.direction in directions:
             if text:
-                yield str(dep) + '\n'
-            else:
                 yield dep
+            else:
+                yield str(dep) + '\n'
 
 
 def main(argv=sys.argv, *, stdout=sys.stdout):
